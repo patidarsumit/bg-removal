@@ -3,8 +3,12 @@ import { prisma } from "@/lib/db"
 import * as fs from "fs"
 import * as path from "path"
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const id = parseInt(params.id)
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id: routeId } = await params
+  const id = parseInt(routeId)
   const body = await req.json()
   const image = await prisma.image.update({
     where: { id },
@@ -16,8 +20,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   return NextResponse.json({ image })
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const id = parseInt(params.id)
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id: routeId } = await params
+  const id = parseInt(routeId)
   const image = await prisma.image.findUnique({ where: { id } })
   if (!image) return NextResponse.json({ error: "Not found" }, { status: 404 })
 

@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import BeforeAfterSlider from "@/components/BeforeAfterSlider"
 
@@ -13,7 +13,8 @@ interface Image {
   category: string
 }
 
-export default function PreviewPage({ params }: { params: { id: string } }) {
+export default function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const [image, setImage] = useState<Image | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -23,15 +24,15 @@ export default function PreviewPage({ params }: { params: { id: string } }) {
     fetch(`/api/images?all=true`)
       .then((r) => r.json())
       .then((d) => {
-        const found = d.images?.find((img: Image) => img.id === parseInt(params.id))
+        const found = d.images?.find((img: Image) => img.id === parseInt(id))
         setImage(found || null)
         setLoading(false)
       })
-  }, [params.id])
+  }, [id])
 
   const handleSave = async () => {
     setSaving(true)
-    await fetch(`/api/images/${params.id}`, {
+    await fetch(`/api/images/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ saved: true, status: "done" }),
@@ -40,7 +41,7 @@ export default function PreviewPage({ params }: { params: { id: string } }) {
   }
 
   const handleDiscard = async () => {
-    await fetch(`/api/images/${params.id}`, { method: "DELETE" })
+    await fetch(`/api/images/${id}`, { method: "DELETE" })
     router.push("/")
   }
 
